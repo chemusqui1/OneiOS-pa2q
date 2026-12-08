@@ -235,18 +235,41 @@ fn host_device() {
     assert!(
         s25p.config.contains(&"encoder=auto")
             && s25p.config.contains(&"session-mode=takeover")
-            && s25p.config.contains(&"thermal-cap-uclamp-max=448")
+            && s25p.config.contains(&"thermal-cap-uclamp-max=320")
             && s25p.config.contains(&"thermal-cap-dwell-ms=120000")
             && s25p.config.contains(&"sensors-hz=20")
             && s25p.config.contains(&"ram-session-reserve=2048M")
     );
+    // S25 Ultra parity (2026-12-08): the @3x 1179x2556 frame (subtype 2556) at 60 Hz, gpu-level=deadline, One UI's
+    // clock caps, fault-around and biomed/modelcatalogd off (last, so an old kernel drops them first); no S Pen and no
+    // Ultra corner radius.
+    assert!(
+        [
+            "width=1179",
+            "height=2556",
+            "scale=3",
+            "artwork-subtype=2556",
+            "hz=60",
+            "gpu-level=deadline",
+            "clocks-top=oneui"
+        ]
+        .iter()
+        .all(|k| s25p.config.contains(k))
+            && !s25p.config.iter().any(|c| c.starts_with("gpu-anim-hold-ms=") || *c == "gpu-level=hold")
+            && !s25p.config.iter().any(|c| c.starts_with("pen=") || c.starts_with("corner-radius="))
+    );
+    assert!(s25p.config.iter().any(|c| c.starts_with("boot-args-add=")
+        && c.contains("oneios-fault-around=8")
+        && c.contains(",com.apple.biomed,com.apple.modelcatalogd ")));
     assert!(
         s25p.env
             == [
                 "ONEIOS_THERMAL_SOC_TRIPS=1",
                 "ONEIOS_THERMAL_SOC_SAMPLES=3",
+                "ONEIOS_THERMAL_SKIN=39,42,44,46,47",
                 "ONEIOS_CPU_FAST_FIRST=1",
                 "ONEIOS_CPU_PIN_CORE_CTL=1",
+                "ONEIOS_CPU_ALL_P=1",
             ]
             && s25p.takeover
     );

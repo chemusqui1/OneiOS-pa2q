@@ -274,6 +274,20 @@ static TABLE: [HostDevice; 10] = [
     // Not taken from the fork: its RAM share (ram-percent 56 and a headroom step), its memory reaper and vm_compressor
     // settings (iOS's RAM is never swapped, docs/booter.md), its skin/battery thermal thresholds (one phone's tuning,
     // unmeasured here), and its 1080x2340 fallback. Backlight top, corner radius, Bluetooth HAL and node names [U].
+    // S25 Ultra parity (2026-12-08): the S25+ is the S25 Ultra's SoC (SM8750, 2 prime + 6 performance Oryon), GPU
+    // (Adreno 830) and panel shape (QHD+ 1440x3120, 9:19.5), in a smaller body with a smaller battery; its one real log
+    // (issue #100, v0.1.53) ran hot (case 50.1 C, -3.1..-4.1 A). This row takes the S25 Ultra's SoC/GPU/panel-shaped
+    // defaults measured on SM-S938B (issue #121, DriftCore647 sessions 1-19, emiliauh's logs) [I for this phone]:
+    // - width=1179 height=2556 scale=3 artwork-subtype=2556 hz=60: the @3x frame with the iPhone Pro's own subtype
+    //   (status-bar icons and clock in proportion; 33% fewer pixels than QHD+, 60 Hz). OneOS -> Switches -> Display
+    //   (display-resolution=native, display-hz=120) opts back into the full panel or 120 Hz.
+    // - gpu-level=deadline instead of hold + gpu-anim-hold-ms=1200: Adreno 830 draws a frame in 1.2-1.5 ms at its top.
+    // - ONEIOS_THERMAL_SKIN=39,42,44,46,47 and thermal-cap-uclamp-max=320: the step from a 47 C case, a lower ceiling.
+    // - clocks-top=oneui: the switch keeps One UI's CPU frequency caps instead of lifting them to the hardware's top.
+    // - ONEIOS_CPU_ALL_P=1: 8 P vCPUs on the homogeneous Oryon cores (no fake E vCPUs, no E/P spill IPIs).
+    // - oneios-fault-around=8, com.apple.biomed and com.apple.modelcatalogd off (last in the list: on a kernel without
+    //   hosted 0130 config::fit_old_kernel drops those two first).
+    // Not taken: pen=auto (no S Pen), corner-radius=19 (the Ultra's corners; this panel's is [U]).
     HostDevice {
         name: "galaxy-s25-plus",
         label: "Galaxy S25+ (SM-S936, SM8750)",
@@ -283,25 +297,32 @@ static TABLE: [HostDevice; 10] = [
         platforms: &["sun"],
         config: &[
             "panel-fallback=1440x3120@120",
-            "boot-args-add=oneios-hid-buttons-builtin=1 oneios-button-haptics=1 oneios-malloc-reclaim=backboardd,SpringBoard oneios-icons-generation=8 oneios-disable-jobs-add=com.apple.PerfPowerServices,com.apple.mediaanalysisd,com.apple.mediaanalysisd.service,com.apple.intelligenceflowd,com.apple.intelligenceplatformd oneios-airfair-deadline=1 oneios-gpu-role=1 oneios-screenrec=1 oneios-prewarm=1 oneios-prewarm-archive=1 oneios-prox=1 oneios-baro=1",
+            "width=1179",
+            "height=2556",
+            "scale=3",
+            "artwork-subtype=2556",
+            "hz=60",
+            "boot-args-add=oneios-hid-buttons-builtin=1 oneios-button-haptics=1 oneios-malloc-reclaim=backboardd,SpringBoard oneios-icons-generation=8 oneios-disable-jobs-add=com.apple.PerfPowerServices,com.apple.mediaanalysisd,com.apple.mediaanalysisd.service,com.apple.intelligenceflowd,com.apple.intelligenceplatformd,com.apple.biomed,com.apple.modelcatalogd oneios-airfair-deadline=1 oneios-gpu-role=1 oneios-screenrec=1 oneios-prewarm=1 oneios-prewarm-archive=1 oneios-prox=1 oneios-baro=1 oneios-fault-around=8",
             "hw-backend-haptics=treble",
             "hw-backend-fallback=1",
             "encoder=auto",
             "session-mode=takeover",
             "display-ack=send",
-            "gpu-level=hold",
-            "gpu-anim-hold-ms=1200",
+            "gpu-level=deadline",
             "cpu-ui-hold-ms=250",
             "sensors-hz=20",
             "ram-session-reserve=2048M",
-            "thermal-cap-uclamp-max=448",
+            "thermal-cap-uclamp-max=320",
             "thermal-cap-dwell-ms=120000",
+            "clocks-top=oneui",
         ],
         env: &[
             "ONEIOS_THERMAL_SOC_TRIPS=1",
             "ONEIOS_THERMAL_SOC_SAMPLES=3",
+            "ONEIOS_THERMAL_SKIN=39,42,44,46,47",
             "ONEIOS_CPU_FAST_FIRST=1",
             "ONEIOS_CPU_PIN_CORE_CTL=1",
+            "ONEIOS_CPU_ALL_P=1",
         ],
         takeover: true,
     },

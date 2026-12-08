@@ -1513,6 +1513,26 @@ fn host_device() {
     assert_eq!((native120.width, native120.height, native120.scale, native120.hz), (0, 0, 3, 120));
     assert_eq!((native120.artwork_subtype, native120.corner_radius), (0, 19));
     // Explicit hz= still overrides display-hz=, and display-resolution=balanced works on any phone (e.g. S24 Ultra).
+    // The S25+ (same SM8750, Adreno 830 and 1440x3120 panel shape): the S25 Ultra's @3x frame at 60 Hz, deadline GPU
+    // level, the earlier thermal step and One UI's clock caps, but no S Pen and no corner radius of its own.
+    let s25p_props = host_props(&dir, "s25p-frame", "SM-S936B", "SM8750");
+    let c25p = rig.finish(Some(&s25p_props), None, None).unwrap();
+    assert!(c25p.host == find("galaxy-s25-plus"));
+    assert_eq!(c25p.panel_fallback, Some(PanelMode { width: 1440, height: 3120, hz: 120 }));
+    assert_eq!((c25p.width, c25p.height, c25p.scale, c25p.hz), (1179, 2556, 3, 60));
+    assert_eq!((c25p.artwork_subtype, c25p.corner_radius), (2556, 0));
+    assert_eq!(c25p.pen, Pen::Off);
+    assert!(c25p.gpu_level == GpuLevel::Deadline && c25p.gpu_anim_hold_ms == 0);
+    assert_eq!(c25p.thermal_cap_uclamp_max, Some(320));
+    assert!(c25p.clocks_top_oneui);
+    assert!(
+        c25p.boot_args.contains("oneios-fault-around=8") && c25p.boot_args.contains("com.apple.modelcatalogd"),
+        "{}",
+        c25p.boot_args
+    );
+    let c25p_native =
+        rig.finish_sets(Some(&s25p_props), None, &["display-resolution=native", "display-hz=120"]).unwrap();
+    assert_eq!((c25p_native.width, c25p_native.height, c25p_native.hz), (0, 0, 120));
     let explicit_hz = rig.finish_sets(Some(&props), None, &["display-hz=120", "hz=90"]).unwrap();
     assert_eq!(explicit_hz.hz, 90);
     let s24_props = host_props(&dir, "s24u-bal", "SM-S928B", "SM8650");
@@ -2067,7 +2087,7 @@ fn session_mode() {
     );
     assert_eq!(
         host_info_line(&rig, &s25p, None),
-        "host-info: device=galaxy-s25-plus takeover=yes (matched by ro.product.model=SM-S936B)"
+        "host-info: device=galaxy-s25-plus takeover=yes clocks-top=oneui (matched by ro.product.model=SM-S936B)"
     );
     assert_eq!(
         host_info_line(&rig, &s23, None),
