@@ -1530,6 +1530,16 @@ fn host_device() {
         "{}",
         c25p.boot_args
     );
+    // The S25+ disable list (2026-12-08): gpsd (its GNSS SPI service is not there: SIGABRT at every start) and the
+    // S26's feature daemons, not analyticsd (daemons.toml: backboardd spins without it). Hosted 0125 appends it to
+    // 0093's 1024-byte list behind the 588-byte default (0094 included): a label that does not fit whole is dropped
+    // with the rest, silently, so the list stays at most 1024 - 588 - 2 = 433 bytes.
+    let jobs = c25p.boot_args.split(' ').find_map(|w| w.strip_prefix("oneios-disable-jobs-add=")).unwrap();
+    assert!(jobs.len() <= 433, "{} bytes: {jobs}", jobs.len());
+    assert!(
+        jobs.contains("com.apple.gpsd,") && jobs.ends_with(",com.apple.tipsd") && !jobs.contains("analyticsd"),
+        "{jobs}"
+    );
     let c25p_native =
         rig.finish_sets(Some(&s25p_props), None, &["display-resolution=native", "display-hz=120"]).unwrap();
     assert_eq!((c25p_native.width, c25p_native.height, c25p_native.hz), (0, 0, 120));

@@ -285,8 +285,16 @@ static TABLE: [HostDevice; 10] = [
     // - ONEIOS_THERMAL_SKIN=39,42,44,46,47 and thermal-cap-uclamp-max=320: the step from a 47 C case, a lower ceiling.
     // - clocks-top=oneui: the switch keeps One UI's CPU frequency caps instead of lifting them to the hardware's top.
     // - ONEIOS_CPU_ALL_P=1: 8 P vCPUs on the homogeneous Oryon cores (no fake E vCPUs, no E/P spill IPIs).
-    // - oneios-fault-around=8, com.apple.biomed and com.apple.modelcatalogd off (last in the list: on a kernel without
-    //   hosted 0130 config::fit_old_kernel drops those two first).
+    // - oneios-fault-around=8, com.apple.biomed and com.apple.modelcatalogd off.
+    // - 2026-12-08 (S25+ ioslog, 13:19-13:26): com.apple.gpsd off: locationd starts it 8 times and each run aborts at
+    //   GnssHalCommSpi.cpp:128 createIoPlugin (no GNSS SPI service; MlbSn is not the cause), 7 of the 13 crashes, each
+    //   with a ReportCrash and a corpse. Then the S26 row's feature daemons that ran here (suggestd ~3.6k log lines,
+    //   triald, gamed, photoanalysisd, parsec-fbf, siriknowledged, spotlightknowledged(.updater, crashed at boot),
+    //   followupd, tipsd): Siri/Spotlight suggestions and knowledge, Photos People/Memories, Game Center, Tips and Apple
+    //   Account follow-ups are off [I: fewer spawns and faults in the boot storm, not measured]. Not analyticsd
+    //   (userland/config/daemons.toml: backboardd spins at 217% without it) and not tailspind (no room: hosted 0125
+    //   appends to 0093's 1024-byte list behind its 588-byte default, so this list stays <= 433 bytes; it is 428).
+    //   On a kernel without hosted 0130, config::fit_old_kernel drops labels from the end first.
     // Not taken: pen=auto (no S Pen), corner-radius=19 (the Ultra's corners; this panel's is [U]).
     HostDevice {
         name: "galaxy-s25-plus",
@@ -302,7 +310,7 @@ static TABLE: [HostDevice; 10] = [
             "scale=3",
             "artwork-subtype=2556",
             "hz=60",
-            "boot-args-add=oneios-hid-buttons-builtin=1 oneios-button-haptics=1 oneios-malloc-reclaim=backboardd,SpringBoard oneios-icons-generation=8 oneios-disable-jobs-add=com.apple.PerfPowerServices,com.apple.mediaanalysisd,com.apple.mediaanalysisd.service,com.apple.intelligenceflowd,com.apple.intelligenceplatformd,com.apple.biomed,com.apple.modelcatalogd oneios-airfair-deadline=1 oneios-gpu-role=1 oneios-screenrec=1 oneios-prewarm=1 oneios-prewarm-archive=1 oneios-prox=1 oneios-baro=1 oneios-fault-around=8",
+            "boot-args-add=oneios-hid-buttons-builtin=1 oneios-button-haptics=1 oneios-malloc-reclaim=backboardd,SpringBoard oneios-icons-generation=8 oneios-disable-jobs-add=com.apple.PerfPowerServices,com.apple.mediaanalysisd,com.apple.mediaanalysisd.service,com.apple.intelligenceflowd,com.apple.intelligenceplatformd,com.apple.biomed,com.apple.modelcatalogd,com.apple.gpsd,com.apple.suggestd,com.apple.triald,com.apple.photoanalysisd,com.apple.gamed,com.apple.parsec-fbf,com.apple.siriknowledged,com.apple.spotlightknowledged.updater,com.apple.spotlightknowledged,com.apple.followupd,com.apple.tipsd oneios-airfair-deadline=1 oneios-gpu-role=1 oneios-screenrec=1 oneios-prewarm=1 oneios-prewarm-archive=1 oneios-prox=1 oneios-baro=1 oneios-fault-around=8",
             "hw-backend-haptics=treble",
             "hw-backend-fallback=1",
             "encoder=auto",

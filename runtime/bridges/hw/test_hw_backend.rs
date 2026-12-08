@@ -260,7 +260,9 @@ fn host_device() {
     );
     assert!(s25p.config.iter().any(|c| c.starts_with("boot-args-add=")
         && c.contains("oneios-fault-around=8")
-        && c.contains(",com.apple.biomed,com.apple.modelcatalogd ")));
+        && c.contains(",com.apple.biomed,com.apple.modelcatalogd,com.apple.gpsd,com.apple.suggestd,")
+        && c.contains(",com.apple.followupd,com.apple.tipsd ")
+        && !c.contains("com.apple.analyticsd")));
     assert!(
         s25p.env
             == [
