@@ -21,6 +21,7 @@ form = "bar"
 # Snapdragon 8 Elite for Galaxy: 8x Oryon (2 prime + 6 performance), no little cores [F]. The CPU bridge's Oryon rule
 # (runtime/bridges/cpu/topology.rs) lends the slowest cores as E vCPUs.
 nvcpu_default = 8
+all_p = true  # ONEIOS_CPU_ALL_P=1 (S25 Ultra parity [I]): 8 P vCPUs, none lent as E
 note = "Capacities and frequency tables [U] until the probe's cpu.txt."
 
 [gpu]
@@ -35,6 +36,7 @@ status = "unverified_on_s25_plus"
 native_resolution = "1440x3120"
 refresh_hz = 120
 fallback = "1440x3120@120"
+guest_frame = "1179x2556 @3x, artwork-subtype 2556, 60 Hz (S25 Ultra parity, 2026-12-08; Switches -> Display: native / 120 Hz)"
 oneios_display = "oneios-display + surfaceflinger layer"
 note = "The display helper's SurfaceFlinger mode report wins over the fallback; at scale 3 the guest has 480x1040 points."
 
@@ -48,6 +50,9 @@ haptics = "[U]"
 # phone's own trips. The fork's skin and battery thresholds are one phone's tuning and are not taken.
 soc_trips = true
 soc_samples = 3
+skin = "39,42,44,46,47 (ONEIOS_THERMAL_SKIN, S25 Ultra parity [I])"
+cap_uclamp_max = 320
+clocks_top = "oneui"
 
 [memory]
 # iOS's RAM is never swapped (fixed, locked RAM): the fork's ram-percent 56, its reaper and vm_compressor settings are
